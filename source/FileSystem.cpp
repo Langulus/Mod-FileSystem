@@ -131,10 +131,18 @@ auto FileSystem::GetFile(Path const& path) const -> Ref<Things::File> {
       return found.GetVal();
 
    // Produce a new file interface                                      
-   Verbs::Create creator {Recipe::For<File>(normalizedPath)};//TODO can be simplified
+   // LOCAL (not upstream): see GetFolder                                 
+   // Only a multi-argument recipe goes through Insert and keeps the text 
+   // as an element (`For<File>() << path` broke the descriptor, too);  
+   // the type is a harmless companion, the File constructor ignores it  
+   Verbs::Create creator {
+      Recipe::For<File>(MetaDataOf<File>(), normalizedPath)
+   };
    mFiles.Create(this, creator);
    if (creator.IsDone()) {
-      auto filePtr = creator->template As<Things::File*>();
+      // LOCAL (not upstream): the output holds the concrete File*, and  
+      // As<> wants the exact type ("Type mismatch" for Things::File*)  
+      Things::File* filePtr = creator->template As<File*>();
       mFileMap.Merge(normalizedPath, Ref {filePtr});
       return filePtr;
    }
@@ -158,10 +166,20 @@ auto FileSystem::GetFolder(Path const& path) const -> Ref<Things::Folder> {
       return found.GetVal();
 
    // Produce a new folder interface                                    
-   Verbs::Create creator {Recipe::For<Folder>(normalizedPath)};//TODO can be simplified
+   // LOCAL (not upstream): a single Text argument is a container, so the 
+   // recipe became the text itself (empty descriptor -> "Can't interface 
+   // empty directory path"). Insert the path into an empty recipe.        
+   // Only a multi-argument recipe goes through Insert and keeps the text 
+   // as an element (`For<Folder>() << path` broke the descriptor, too);  
+   // the type is a harmless companion, the Folder constructor ignores it  
+   Verbs::Create creator {
+      Recipe::For<Folder>(MetaDataOf<Folder>(), normalizedPath)
+   };
    mFolders.Create(this, creator);
    if (creator.IsDone()) {
-      auto folderPtr = creator->template As<Things::Folder*>();
+      // LOCAL (not upstream): the output holds the concrete Folder*, and  
+      // As<> wants the exact type ("Type mismatch" for Things::Folder*)  
+      Things::Folder* folderPtr = creator->template As<Folder*>();
       mFolderMap.Merge(normalizedPath, Ref {folderPtr});
       return folderPtr;
    }

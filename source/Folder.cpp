@@ -20,6 +20,25 @@ Folder::Folder(FileSystem const* producer, Neat const& descriptor)
    // Get a path from the descriptor                                    
    if (not descriptor.ExtractTag<Tags::Name, Tags::Path>(mFolderPath))
       descriptor.ExtractDataAs(mFolderPath);
+   if (not mFolderPath) {
+      // LOCAL (not upstream): the tag/data extraction finds nothing on   
+      // wip although the path is in the descriptor - scan the buckets    
+      auto scan = [&](Many const& block) {
+         if (mFolderPath or not block.GetCount())
+            return;
+         if (block.template IsExact<Path>())
+            mFolderPath = block.template As<Path>();
+         else if (block.template IsExact<Text>())
+            mFolderPath = block.template As<Text>();
+      };
+      descriptor.ForEachData([&](Many const& bucket) {
+         if (bucket.IsDeep())
+            bucket.ForEach([&](Many const& inner) { scan(inner); });
+         else
+            scan(bucket);
+         return mFolderPath ? Loop::Break : Loop::Continue;
+      });
+   }
    LglsAssert(mFolderPath, "Can't interface empty directory path");
 
    // Check if folder exists, and retrieve its info                     

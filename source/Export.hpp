@@ -33,3 +33,6 @@ inline Token GetLastError() noexcept {
       return "<undefined PhysFS error code>";
    return readableError;
 }
+
+// LOCAL (not upstream): reflect member-function verbs as abilities
+#include <Langulus/LocalMemberAbilities.hpp>

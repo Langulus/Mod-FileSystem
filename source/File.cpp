@@ -5,6 +5,8 @@
 ///                                                                           
 /// SPDX-License-Identifier: GPL-3.0-or-later                                 
 ///                                                                           
+#include <Langulus/Text.hpp>
+#include <Langulus/Bytes.hpp>
 #include "File.hpp"
 #include "FileSystem.hpp"
 
@@ -20,6 +22,24 @@ File::File(FileSystem const* producer, Neat const& descriptor)
    // Get a path from the descriptor                                    
    if (not descriptor.ExtractTag<Tags::Name, Tags::Path>(mFilePath))
       descriptor.ExtractDataAs(mFilePath);
+   if (not mFilePath) {
+      // LOCAL (not upstream): same fallback as in Folder.cpp             
+      auto scan = [&](Many const& block) {
+         if (mFilePath or not block.GetCount())
+            return;
+         if (block.template IsExact<Path>())
+            mFilePath = block.template As<Path>();
+         else if (block.template IsExact<Text>())
+            mFilePath = block.template As<Text>();
+      };
+      descriptor.ForEachData([&](Many const& bucket) {
+         if (bucket.IsDeep())
+            bucket.ForEach([&](Many const& inner) { scan(inner); });
+         else
+            scan(bucket);
+         return mFilePath ? Loop::Break : Loop::Continue;
+      });
+   }
    LglsAssert(mFilePath, "Can't interface empty file path");
 
    mParentDirectory = mFilePath.GetDirectory();
