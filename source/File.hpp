@@ -53,7 +53,7 @@ protected:
    // Information about the file, if file exists                        
    PHYSFS_Stat mFileInfo {};
    // Opened file handle                                                
-   mutable Own<PHYSFS_File*> mHandle;
+   mutable PHYSFS_File* mHandle = nullptr;
 
 public:
    File(FileSystem const*, Neat const&);

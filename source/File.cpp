@@ -89,17 +89,17 @@ File::File(FileSystem const* producer, Neat const& descriptor)
 
 /// File destructor                                                           
 File::~File() {
-   if (mHandle and *mHandle) {
-      LglsAssert(PHYSFS_close(*mHandle),  "Error in PHYSFS_close: ", GetLastError());
-      *mHandle = nullptr;
+   if (mHandle) {
+      LglsAssert(PHYSFS_close(mHandle),  "Error in PHYSFS_close: ", GetLastError());
+      mHandle = nullptr;
    }
 }
 
 /// First stage destruction
 void File::Teardown() {
-   if (mHandle and *mHandle) {
-      LglsAssert(PHYSFS_close(*mHandle), "Error in PHYSFS_close: ", GetLastError());
-      *mHandle = nullptr;
+   if (mHandle) {
+      LglsAssert(PHYSFS_close(mHandle), "Error in PHYSFS_close: ", GetLastError());
+      mHandle = nullptr;
    }
    ProducedFrom<FileSystem>::Teardown();
    Things::File::Teardown();
@@ -218,7 +218,7 @@ File::Reader::Reader(File const* file)
 size_t File::Reader::Read(Bytes& output) {
    const auto file   = mFile.As<File*>();
    const auto count  = PHYSFS_uint64(output.GetBytesize());
-   const auto result = PHYSFS_readBytes(*file->mHandle, output.GetRaw(), count);
+   const auto result = PHYSFS_readBytes(file->mHandle, output.GetRaw(), count);
    const auto r      = static_cast<size_t>(result);
    VERBOSE_VFS("Reads ", Size {r}, " from `", mFile->GetFilePath(), '`');
 
@@ -251,7 +251,7 @@ File::Writer::Writer(File* file, bool append)
 size_t File::Writer::Write(Bytes const& input) {
    const auto file   = mFile.As<File*>();
    const auto count  = PHYSFS_uint64(input.GetBytesize());
-   const auto result = PHYSFS_writeBytes(*file->mHandle, input.GetRaw(), count);
+   const auto result = PHYSFS_writeBytes(file->mHandle, input.GetRaw(), count);
 
    VERBOSE_VFS("Writes ", result, " to `", mFile->GetFilePath(), '`');
    LglsAssert(PHYSFS_uint64(result) == count,
