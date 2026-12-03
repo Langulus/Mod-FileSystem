@@ -28,6 +28,7 @@ private:
 public:
    Folder(FileSystem const*, Neat const&);
 
+   void Teardown() override;
    void Create(Verb&);
    void Select(Verb&);
 

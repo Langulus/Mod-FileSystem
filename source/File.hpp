@@ -59,6 +59,7 @@ public:
    File(FileSystem const*, Neat const&);
   ~File();
 
+   void Teardown() override;
    void Refresh() override {}
 
    void Associate(Verb&);

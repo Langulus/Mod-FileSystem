@@ -89,10 +89,20 @@ File::File(FileSystem const* producer, Neat const& descriptor)
 
 /// File destructor                                                           
 File::~File() {
-   if (mHandle) {
+   if (mHandle and *mHandle) {
       LglsAssert(PHYSFS_close(*mHandle),  "Error in PHYSFS_close: ", GetLastError());
       *mHandle = nullptr;
    }
+}
+
+/// First stage destruction
+void File::Teardown() {
+   if (mHandle and *mHandle) {
+      LglsAssert(PHYSFS_close(*mHandle), "Error in PHYSFS_close: ", GetLastError());
+      *mHandle = nullptr;
+   }
+   ProducedFrom<FileSystem>::Teardown();
+   Things::File::Teardown();
 }
 
 /// Read a file and deserialize it as the required type                       

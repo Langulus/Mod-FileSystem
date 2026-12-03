@@ -70,9 +70,9 @@ SCENARIO("Non-existing file/folder interfacing") {
          }
       #endif
 
-         REQUIRE(memoryState.Assert());
-         REQUIRE_FALSE(Allocator::CollectGarbage());
       }
+      REQUIRE(memoryState.Assert());
+      REQUIRE_FALSE(Allocator::CollectGarbage());
    }
 }
 
@@ -133,9 +133,9 @@ SCENARIO("Existing file/folder interfacing") {
          }
       #endif
 
-         REQUIRE(memoryState.Assert());
-         REQUIRE_FALSE(Allocator::CollectGarbage());
       }
+      REQUIRE(memoryState.Assert());
+      REQUIRE_FALSE(Allocator::CollectGarbage());
    }
 }
 
